@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Educational ARP spoof lab runner (AUTHORIZED TESTING ONLY).
+# Usage: sudo ./down [extra args passed to auto_arp_spoof_lab.py]
+# Examples:
+#   sudo ./down --yes
+#   sudo ./down --iface wlan0 --gateway 192.168.1.1 --my-ip 192.168.1.50 --target 192.168.1.0/24 --yes
+
+if [[ "${EUID}" -ne 0 ]]; then
+  echo "Run as root: sudo $0 $*" >&2
+  exit 1
+fi
+
+SOURCE="${BASH_SOURCE[0]}"
+while [[ -L "$SOURCE" ]]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+exec python3 "${SCRIPT_DIR}/auto_arp_spoof_lab.py" "$@"
